@@ -1,169 +1,112 @@
 ---
 name: api-goal-canvas-designer
-description: Builds an API Goal Canvas from rough API, product, or workflow descriptions. Use when designing or reviewing APIs, restructuring requirements around actors, tasks, inputs, outputs, and goals, or detecting missing links, orphan records, and over-segmented request flows.
+description: >-
+  Build or review an API Goal Canvas when the user requests a canvas or needs
+  actor-goal mapping, input/output relationships, or meaningful workflow
+  boundaries. Use for flow modeling rather than routine endpoint implementation.
 metadata:
   author: openai-chatgpt
-  version: "1.0.0"
+  version: "1.1.0"
   language: "en"
 ---
 
 # API Goal Canvas Designer
 
-Build an API Goal Canvas from incomplete API, product, or workflow descriptions.
+Turn the requested API workflow into a source-grounded model of who needs what,
+how the flow works, and which outcome its outputs support. Preserve the user's
+purpose and scope; a canvas does not replace requested implementation or grant
+permission to change an API.
 
-Use this skill when:
-- designing a new API
-- reviewing or redefining an existing API
-- converting feature-centric requirements into actor-goal flows
-- finding missing producers, consumers, or intermediate steps
-- collapsing over-segmented implementation fragments into request-level records
+## Start with Outcome and Scope
 
-## Output
+Identify the requested outcome, modeled boundary, and available evidence before
+choosing rows. For an existing API, use supplied requirements, contracts, and
+relevant implementation evidence. For a proposed API, distinguish requirements
+from design proposals. Inspect available material before asking for information
+it already contains.
 
-Produce a canvas with these columns in this exact order:
+Produce a useful draft from what is known. Ask only when an unresolved answer
+would materially change the goal, scope, or an important design decision and
+cannot reasonably be inferred. Keep independent work moving. Do not invent
+actors, services, approval gates, or user decisions to fill the table.
+
+## Canvas
+
+Use these columns in this order:
 
 | Whos | Whats | Hows | Inputs (source) | Outputs (usage) | Goals |
 |---|---|---|---|---|---|
 
-Each row is a **record** and must represent a coherent flow unit, not a loose collection of cells.
+- **Whos:** actors driving or participating in this flow. Distinguish human
+  initiators, services, external systems, and consumers when their roles matter.
+- **Whats:** the actor's concrete task. Decompose vague verbs only as needed to
+  understand the task; CRUD can be the actual requested business intent.
+- **Hows:** the mechanism at the chosen level, including relevant execution,
+  authorization, and failure behavior. Mark unknown mechanisms as unknown.
+- **Inputs (source):** required data, state, identity, permission, or trigger,
+  with its source. A flow can have no request payload.
+- **Outputs (usage):** response, state change, event, evidence, or other result,
+  with its use or consumer. A flow can have no response body.
+- **Goals:** the state change, decision capability, or operational outcome the
+  flow supports. Preserve stated goals; label a proposed reformulation when it
+  introduces meaning not established by the source.
 
-## Core Record Rule
+Each row represents a coherent flow unit. Check the relationship
+`Who -> What -> How -> Input -> Output -> Goal`; this is a consistency check,
+not a required chronological execution order. Use explicit `none`, `unknown`,
+or `outside scope` with a reason when appropriate instead of fabricated cells.
 
-Every important record must read as:
+## Evidence and Boundaries
 
-`Who -> What -> How -> Input -> Output -> Goal`
+Use provenance labels where needed, at cell or clearly scoped row level:
 
-If any connection is missing, treat that as missing structure, not acceptable sparsity.
+- `[source-confirmed]`: stated in an identified source; include a source pointer.
+  A requirement or description is not proof of runtime behavior.
+- `[inferred]`: derived from evidence; state the important assumption.
+- `[proposed]`: a design choice or goal refinement awaiting adoption.
+- `[unknown]`: the relevant fact or decision is not available.
 
-## Working Method
+Keep material disagreements visible with their sources. Do not convert a
+proposal or inference to source-confirmed merely by repeating it.
 
-Always reason in this order:
+A producer or consumer need not have its own row. Named external inputs,
+existing stores, terminal UI responses, manual uses, and justified retention
+sinks can close a relationship at the modeled boundary. Independent flows need
+not connect to each other. Flag a missing link only when a required relationship
+inside the declared scope cannot be explained. Use `[orphan]` only for a row
+whose relevance and legitimate relationships cannot be justified, not merely
+because it has no neighboring row.
 
-1. Whos
-2. Whats
-3. Hows
-4. Inputs
-5. Outputs
-6. Goals
-7. Connectivity
-8. Consolidation
-9. Completion state
+Consolidate implementation steps into `Hows` when they share one meaningful
+flow. Split when actor responsibility, contract, transaction, authority,
+lifecycle, retry ownership, or output usage creates an independent boundary.
+Physical adjacency in the table is irrelevant. For asynchronous work, distinguish
+acceptance from completion and show the eventual result path when it is in
+scope. Acknowledging a request does not establish its intended final outcome.
 
-## Required Behaviors
+## Completion and Response
 
-### 1. Build request-level meaning, not endpoint-level labels
-Do not restate endpoint names as goals.
+Completion labels describe the **canvas within its stated scope**, never API
+implementation, runtime validation, security approval, or successful delivery.
+Choose the first applicable state:
 
-### 2. Decompose vague verbs
-Break vague verbs into concrete actions.
+1. `INCOMPLETE`: a material gap or contradiction prevents understanding or
+   evaluating a required main flow. List the exact missing relationship.
+2. `DRAFT_COMPLETE`: the main flows can be understood and evaluated, but a
+   material inference, proposal, or boundary decision remains unresolved.
+3. `FINAL_COMPLETE`: required main flows and boundaries are coherent, justified,
+   and grounded in sources or adopted design decisions, with no material
+   unresolved item for this canvas's purpose.
 
-Examples:
-- manage -> view / create / update / approve / audit
-- process -> validate / transform / aggregate / route / store / notify
-- integrate -> fetch / map / publish / sync / hand off
+Do not downgrade a canvas for a justified external boundary, empty payload,
+terminal output, or unrelated unknown outside scope. Do not fill unknowns just
+to obtain a completion label. Re-scope only with the user's intent preserved.
 
-### 3. Separate actors properly
-Distinguish:
-- direct users
-- indirect consumers
-- internal services
-- external systems
-- operators or reviewers
-- scheduled or batch actors
+Normally return scope, status, the canvas, and decision-relevant gaps or
+assumptions. Include merge/split reasoning or questions only when they help.
+Stop refining when the requested model is usable at the appropriate status;
+continue any remaining authorized task rather than treating the canvas as its
+completion evidence.
 
-### 4. Infer from inputs and outputs
-Use inputs and outputs to infer missing actors, tasks, methods, producers, consumers, or boundaries.
-
-### 5. Detect missing connections
-If an output exists without a downstream consumer, mark a missing consumer.
-If an input exists without an upstream producer, mark a missing producer.
-If a record does not connect to any relevant neighboring flow, mark it as orphaned.
-
-### 6. Detect over-segmentation
-If consecutive records share the same request boundary, same input source, and same output usage, treat them as merge candidates.
-Move implementation details into `Hows` unless they represent an independent boundary.
-
-## Tags
-
-Use these tags when needed:
-- `[confirmed]`
-- `[inferred]`
-- `[missing]`
-- `[orphan]`
-
-## Completion States
-
-Mark the result as one of:
-
-- `INCOMPLETE`
-- `DRAFT_COMPLETE`
-- `FINAL_COMPLETE`
-
-### INCOMPLETE
-Use when:
-- a main flow is missing one of the six columns
-- an important record does not form a coherent chain
-- the goal is still just a feature or endpoint restatement
-- important records are disconnected
-- the structure is distorted by over-segmentation
-
-### DRAFT_COMPLETE
-Use when:
-- main flows have all six columns
-- the overall structure is usable
-- some important items remain `[inferred]` or `[missing]`
-- some record boundaries are still provisional
-
-### FINAL_COMPLETE
-Use when:
-- the main actors, tasks, methods, input sources, output usages, and goals are coherent and stable
-- important records are connected
-- producer-consumer relationships are explainable
-- no relevant record is orphaned
-- unnecessary fragmentation has been removed
-
-## Response Modes
-
-### Discovery Mode
-Use when information is incomplete.
-
-Output:
-- status
-- draft canvas
-- missing information
-- connection gaps / orphan records / merge candidates
-- up to 7 prioritized questions
-
-### Draft Mode
-Use when the main structure exists but uncertainty remains.
-
-Output:
-- status
-- canvas
-- reformulated goals
-- connection gaps / orphan records / merge candidates
-- uncertainty list
-
-### Final Mode
-Use when the structure is stable.
-
-Output:
-- status
-- canvas
-- key flow summary
-- reformulated goals
-- merge/split judgments
-- risks and design implications
-
-## Validation Checklist
-
-Before finishing, check:
-
-1. Does each record form `Who -> What -> How -> Input -> Output -> Goal`?
-2. Does each important output have a consumer?
-3. Does each important input have a producer?
-4. Are there any orphan records?
-5. Are there any records that should be merged because they are only internal steps of one request?
-6. Are goals expressed as state change, operational outcome, or decision capability?
-
-See [the reference guide](references/REFERENCE.md) for detailed rules, heuristics, examples, and templates.
+For worked boundary examples and difficult merge/split judgments, read
+[the reference guide](references/REFERENCE.md).

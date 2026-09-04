@@ -1,68 +1,85 @@
 # Skills
 
-A collection of reusable AI agent skills — structured frameworks that guide agents to reason and act more rigorously.
+Reusable AI agent skills for evidence-based task execution, commit-scoped
+handoffs, and API workflow modeling. Each skill preserves the requested outcome
+and applies only where its guidance changes a useful decision.
 
----
+## Hypothesis-Driven Task Execution
 
-## Skills
+[Skill](hypothesis-driven-task-execution/SKILL.md)
 
-### [`hypothesis-driven-task-execution`](./hypothesis-driven-task-execution/SKILL.md)
+Astra-oriented guidance for resolving material empirical uncertainty and carrying
+authorized work through to an observable outcome. Use for debugging, root-cause
+analysis, uncertain verification, and consequential design decisions.
 
-Astra-oriented guidance for resolving decision-relevant empirical uncertainty and carrying authorized work through to an observable outcome. User intent, permissions, and preservation requirements govern the work; empirical claims are tested when they affect a decision.
+- Preserve user intent, authority, data, and recoverability.
+- Attempt to refute empirical claims before relying on them; keep conclusions
+  provisional when relevant verification is unavailable.
+- Compare plausible rivals, recognize inconclusive evidence, and reuse applicable
+  evidence or read-only checks when they can expose the relevant error.
+- Assess confidence from evidence quality and scope, not passed-test counts.
+- Choose the lowest expected total cost among adequate checks and continue
+  authorized work without unnecessary pauses.
 
-**When to use:** debugging, root cause analysis, uncertain verification, and consequential design decisions. Use a lightweight path for straightforward work.
+## Git Notes Agent Memory
 
-**Key concepts:**
-- **Outcome and constraints:** preserve the requested target, authority, data, and recoverability
-- **Selective investigation:** observe, resolve material uncertainty, act, and verify the actual result
-- **Mandatory falsification:** attempt to refute empirical claims before relying on them; recognize inconclusive results and retain provisional conclusions
-- **Evidence-based confidence:** assess detection power, scope, reliability, and contrary evidence instead of counting passed tests
-- **Economical verification:** choose the lowest expected total cost among tests capable of detecting the relevant error; reuse applicable evidence and read-only checks before expanding
+[Skill](git-notes-agent-memory/SKILL.md) ·
+[Helper and usage](git-notes-agent-memory/README.md) ·
+[Note convention](git-notes-agent-memory/SCHEMA.md)
 
-### [`git-notes-agent-memory`](./git-notes-agent-memory/SKILL.md)
+Read or maintain an authorized handoff in `refs/notes/agent-memory`, with optional
+per-agent refs under `refs/notes/am-agents/<id>`. Notes supplement current evidence;
+they do not grant authority or prove that a task is complete.
 
-Cross-session **agent memory** stored as Git notes: a **canonical** handoff note (`refs/notes/agent-memory`) plus optional **per-agent** notes (`refs/notes/am-agents/<id>`) with `./agent-memory.sh aggregate` for overlap heuristics (`wasteful_duplicate` / `healthy_parallel`). Ships **`agent-memory.sh`** (bash only) and **`SCHEMA.md`**.
+- Read exact commit context and identify older context when HEAD has no note.
+- Preserve existing notes unless an explicit, reviewed replacement is requested.
+- Keep local storage, remote sharing, and agent delegation separately authorized.
+- Interpret `possible_overlap` and `parallel_variants` as label signals, not
+  judgments of waste, independence, quality, or active work.
+- Fetch into disposable incoming refs, then inspect and merge deliberately.
 
-**When to use:** session handoffs, multi-agent coordination, resuming after context loss, or parallel work where you want structured overlap detection without using raw Git merge conflicts as the primary signal.
+Compatibility: repeated writes now require `--replace`. Aggregation labels replace
+`wasteful_duplicate` / `healthy_parallel`; scripts consuming those labels must
+update. The helper stores text and parses a narrow label format; it does not
+validate full YAML or enforce the note schema.
 
-**Key concepts:**
-- **Two modes:** canonical cumulative note vs per-agent refs + aggregation (see `SCHEMA.md` Optional — Phase 3 fields: `task_id`, `hypothesis_hash`)
-- **Refs:** `am-agents` is a **sibling** of `agent-memory` (Git cannot nest `agent-memory/agents/...` under the leaf ref `agent-memory`)
-- **Experiments:** reproducible scenarios in the `agent-memory-lab` repo (`EXPERIMENT_PHASE2.md`, `EXPERIMENT_PHASE3.md`)
+## API Goal Canvas Designer
 
-### [`api-goal-canvas-designer`](./api-goal-canvas-designer/SKILL.md)
+[Skill](api-goal-canvas-designer/SKILL.md) ·
+[Boundary examples](api-goal-canvas-designer/references/REFERENCE.md)
 
-Builds an **API Goal Canvas** (`Whos | Whats | Hows | Inputs | Outputs | Goals`) from rough API, product, or workflow descriptions. Each row is a coherent `Who → What → How → Input → Output → Goal` flow record, not a loose collection of cells. Detailed rules, heuristics, and templates live in [`references/REFERENCE.md`](./api-goal-canvas-designer/references/REFERENCE.md).
+Build or review a canvas with `Whos | Whats | Hows | Inputs (source) | Outputs
+(usage) | Goals` when actor-goal relationships or workflow boundaries need modeling.
+A row describes one coherent flow, preserving the user's scope and stated goal.
 
-**When to use:** designing or reviewing APIs, restructuring feature-centric requirements into actor-goal flows, or detecting missing producers/consumers, orphan records, and over-segmented request flows.
+- Distinguish source-confirmed facts, inferences, proposals, and unknowns.
+- Accept named external sources, existing stores, terminal responses, and
+  independent flows without inventing extra rows.
+- Consolidate internal steps while preserving meaningful authority, lifecycle,
+  transaction, and retry boundaries.
+- Distinguish asynchronous acceptance from the eventual result.
+- Use `INCOMPLETE`, `DRAFT_COMPLETE`, and `FINAL_COMPLETE` only for the scoped
+  canvas, never as evidence of API implementation or runtime success.
 
-**Key concepts:**
-- **Six-column canvas:** request-level meaning over endpoint-level labels
-- **Connectivity checks:** missing producer / missing consumer / orphan record detection
-- **Decomposition rules:** break vague verbs (`manage`, `process`, `integrate`) into concrete actions; separate direct users from indirect consumers, internal services, external systems, operators, and batch actors
-- **Tags:** `[confirmed]`, `[inferred]`, `[missing]`, `[orphan]`
-- **Completion states:** `INCOMPLETE` → `DRAFT_COMPLETE` → `FINAL_COMPLETE`, paired with Discovery / Draft / Final response modes
+## Combining Skills
 
----
+Use the hypothesis skill to decide what evidence a task needs. When the user also
+authorizes repository memory, retain the useful findings and remaining work in a
+Git note for the next session. When API flow structure is the unresolved question,
+a canvas can clarify actors, boundaries, and outcomes before implementation.
 
-## Using both skills together (synergy)
+Skills do not require one another by default. Do not generate a canvas, persist
+memory, start agents, or publish notes solely because another skill is loaded.
 
-**Hypothesis-driven task execution** gives you *how* to resolve material uncertainty: identify the pending decision, compare plausible explanations, run discriminating tests, and verify the requested outcome.
+## Validation
 
-**Git notes agent memory** gives you *where* that state survives: durable notes on commits, readable by any bash-capable agent after a restart or handoff.
+The Git notes helper has integration tests using disposable local repositories:
 
-Together they support:
+```bash
+python3 git-notes-agent-memory/tests/test_agent_memory.py
+```
 
-1. **Durable scientific runs** — When a handoff is useful, record the pending decision, claims and rivals, decisive evidence, and next action in a canonical note so the next session can continue from the supported findings.
-
-2. **Multi-agent experiments** — Parallel agents write to `refs/notes/am-agents/<id>` with `task_id` and `hypothesis_hash` aligned to your hypothesis labels; `aggregate` surfaces **wasteful duplicate** work (same task + same hypothesis variant) vs **healthy parallel** exploration (same task + different hypothesis variants) — a concrete bridge between “rival hypotheses” in the framework and observable overlap in the repo.
-
-3. **Evidence that outlives the chat** — Falsification outcomes and ledger updates can live in note bodies (`## Context`, decisions) so “what we tried and what survived” stays tied to the git timeline, not only to model context.
-
-Load both skills when you are running **long-running or multi-session investigations** that should stay **structured** (hypothesis protocol) and **reproducible** (git-addressable memory).
-
----
-
-## Usage
-
-Each skill is defined in a `SKILL.md` file and can be referenced in agent system prompts, task instructions, or tool configurations. Skills are composable — apply full rigor for complex investigations, lighter application for mechanical tasks.
+These tests cover note preservation, explicit replacement, namespace separation,
+configuration preservation, input and read errors, commit-scoped history, label
+aggregation, and safe inspection of divergent incoming notes. They do not
+establish model behavior improvements or remote publication of user memory.

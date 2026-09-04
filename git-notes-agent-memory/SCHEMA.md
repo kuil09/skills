@@ -1,162 +1,91 @@
 # Agent Memory Note Schema
 
-Notes are stored in `refs/notes/agent-memory` and attached to commit SHAs.
-Each note is a **cumulative summary** — HEAD's note always reflects the full current context.
+This is an authoring convention for YAML frontmatter plus Markdown. The shell
+helper stores nonempty text; it does not validate this schema or merge prior
+context. A note is attached to one commit in one notes ref. New commits do not
+inherit it automatically.
 
+## Handoff Fields
+
+| Field | Meaning |
+|---|---|
+| `session` | ISO 8601 timestamp of this update |
+| `agent` | Author identifier |
+| `commit` | Full target commit SHA, obtained from the target repository |
+| `task` | Current user-authorized task |
+| `status` | `pending`, `in_progress`, `done`, or `blocked` at the stated boundary |
+| `next` | Next useful action, or `none` when there is no remaining action |
+| `decisions` | Optional concise decisions with evidence and supersession where relevant |
+| `open` | Optional unresolved questions or blockers |
+
+Include a `## Context` body describing the relevant state, evidence, and remaining
+work. Identify runtime results separately from static checks and unexecuted plans.
+Use current, sufficient context rather than an unbounded transcript. Correct
+stale claims explicitly; old decisions need not remain active forever. Preserve
+useful provenance without retaining secrets or unnecessary private data.
+
+Optional tools/model metadata should describe only known facts. Omit unavailable
+token usage or context-window measurements instead of fabricating estimates.
+Permission or scope recorded in a note is historical context, not new authority.
+
+## Per-Agent Labels
+
+Agent refs use `refs/notes/am-agents/<id>` and remain separate from the canonical
+`refs/notes/agent-memory`. IDs must be one Git-valid ref component using letters,
+digits, dots, underscores, or hyphens. Git restrictions still apply, including
+no leading dot, consecutive dots, trailing dot, or `.lock` suffix.
+
+For aggregation, optionally add `task_id` and `hypothesis_hash`. The latter is a
+shared variant label, not proof that methods match or differ.
+
+The bundled extractor deliberately accepts a narrow subset of YAML:
+
+- Start the note with a line containing exactly `---` and close the frontmatter
+  with another such line.
+- Place each label once, at the top level, as `key: value` on its own line.
+- Use values starting with an ASCII letter or digit, followed by letters, digits,
+  dots, underscores, colons, slashes, or hyphens.
+- Simple matching single or double quotes around the entire label are accepted.
+- Comments, escaped strings, multiline values, duplicate keys, collections,
+  tabs, and other scalar forms are unsupported for these two fields. Unsupported
+  values are reported as missing and excluded from aggregation signals.
+
+Other fields may use normal YAML, but are not parsed by the helper. In particular,
+aggregation does not filter terminal statuses, compare timestamps or file lists,
+or inspect intent. It reads only notes on the exact current commit, not notes
+on other branches or earlier commits. `list-agents` lists stored refs, not live
+agents. A coordinator must inspect the underlying notes before acting.
+
+`possible_overlap` means the task and variant labels match across agents.
+`parallel_variants` means the task matches but variants differ. Both can occur
+for the same task. Neither is a quality judgment or evidence of a conflict.
+Reconcile selected findings into the canonical note only when a shared handoff
+is useful and authorized.
+
+## Example
+
+Replace the illustrative SHA with the actual commit before writing this note.
+
+```yaml
 ---
-
-## Format
-
-```
----
-<YAML frontmatter>
----
-
-<Markdown body>
-```
-
----
-
-## YAML Frontmatter Fields
-
-### Required
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `session` | ISO 8601 string | Timestamp when this note was last written |
-| `agent` | string | Agent identifier (model name, tool name, or free string) |
-| `commit` | string | Short SHA of the commit this note is attached to |
-| `task` | string | Current primary task (one sentence) |
-| `status` | enum | `pending` / `in_progress` / `done` / `blocked` |
-| `next` | string | The single next action to take |
-
-### Recommended
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `decisions` | list of strings | All key decisions made so far — **never delete, only append** |
-| `open` | list of strings | Unresolved questions or blockers |
-
-### Tools Context
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `tools.skills` | list of strings | Active skill names loaded this session |
-| `tools.mcp` | list of strings | MCP servers in use |
-| `tools.tokens.used` | integer | Estimated tokens consumed this session |
-| `tools.tokens.limit` | integer | Model context window size |
-| `tools.tokens.pressure` | enum | `low` / `medium` / `high` (used/limit ratio) |
-| `tools.model` | string | Model identifier |
-| `tools.platform` | string | `claude-code` / `codex` / `gemini-cli` / `cursor` / etc. |
-
-### Optional — per-agent coordination (Phase 3)
-
-Use these when multiple agents write to **separate** note refs (`refs/notes/am-agents/<agent_id>`). This namespace is a **sibling** of `refs/notes/agent-memory` (the canonical ref cannot have sub-paths in Git). Coordinators run **`aggregate`** without Git merge conflicts. Put each field on its **own line** in the frontmatter (simple `key: value` — required for the bundled `aggregate` command).
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `task_id` | string | Stable id for the unit of work (e.g. `bugfix-cache-race`) |
-| `hypothesis_hash` | string | Short label or hash for the active hypothesis / experiment variant (e.g. `h-9f31`) |
-| `work.target.commit` | string | Optional short SHA the work is pinned to |
-| `work.target.files` | list of strings | Optional paths under investigation |
-
-**Aggregation rules (coordinator / `./agent-memory.sh aggregate`):**
-
-- Collect all agent notes on the **same commit** (`HEAD`) from `refs/notes/am-agents/*`.
-- **Same `task_id` + same `hypothesis_hash`** on **two or more agents** → `wasteful_duplicate` (likely redundant effort).
-- **Same `task_id` + different `hypothesis_hash`** across agents → `healthy_parallel` (exploring variants in parallel).
-- **Same `work.target.files` overlap** with contradictory `status` or narrative (manual review) → possible `risky_conflict` — not inferred automatically in the shell prototype; document in Context instead.
-
-The canonical **handoff** note on `refs/notes/agent-memory` remains the default; per-agent refs are for **parallelism + overlap detection**, not a replacement for cumulative HEAD context unless you merge explicitly.
-
----
-
-## Markdown Body Sections
-
-### `## Context` (required)
-Free-form narrative. Describe the background, why this work is happening,
-hypotheses in play, and any experimental results. Must be sufficient for
-a new agent to reconstruct working context without prior conversation.
-
-### `## Decisions Log` (recommended)
-Prose explanation of the decisions listed in YAML. Include the reasoning,
-not just the outcome.
-
-### `## Blockers / Risks` (optional)
-Current blockers or risks worth flagging to the next agent.
-
----
-
-## Rules
-
-1. **`decisions` is append-only.** Never remove a past decision. New agents add to the list.
-2. **`next` is singular.** One action only. If you have multiple, pick the highest priority.
-3. **Canonical `refs/notes/agent-memory` HEAD note is the handoff source of truth.** Per-agent refs under `refs/notes/am-agents/<id>` are for parallel work and aggregation; merge into canonical when you need a single successor context.
-4. **Cumulative, not delta.** Each note fully replaces the previous — write the complete current state.
-
----
-
-## Full Example
-
-```
----
-session: "2026-04-04T10:23:00Z"
-agent: "claude-sonnet-4-6"
-commit: "a3f9c21"
-
-task: "Implement git-notes-agent-memory skill"
+session: "2026-09-05T10:00:00Z"
+agent: "reviewer-a"
+commit: "0123456789abcdef0123456789abcdef01234567"
+task: "Diagnose stale order responses in the local reproduction"
 status: "in_progress"
-next: "Write SKILL.md after SCHEMA.md is complete"
-
+next: "Compare cache-hit and cache-bypass responses using the same input"
+task_id: order-cache
+hypothesis_hash: bypass-comparison
 decisions:
-  - "Use thin shell script approach for portability (not raw git commands)"
-  - "Use refs/notes/agent-memory namespace to avoid default notes collision"
-  - "HEAD note is cumulative summary — read O(1), write merges prior context"
-  - "YAML frontmatter + Markdown body for machine + human readability"
-  - "Include tools context (skills, mcp, tokens) for full reproducibility"
-
+  - "Use the local fixture; production access is outside the current scope."
 open:
-  - "Concurrent commit conflict strategy for true multi-agent parallelism"
-
-tools:
-  skills:
-    - "hypothesis-driven-task-execution"
-    - "superpowers:brainstorming"
-    - "superpowers:writing-skills"
-  mcp: []
-  tokens:
-    used: 48000
-    limit: 200000
-    pressure: "low"
-  model: "claude-sonnet-4-6"
-  platform: "claude-code"
+  - "The current observation does not distinguish cache staleness from upstream lag."
 ---
 
 ## Context
 
-Building a universal agent skill that uses git notes to share memory
-across sessions and between different AI agents (Claude, Codex, Gemini, etc.).
-
-Design was driven by hypothesis-driven-task-execution framework.
-Key constraint: must work with bash + git only, no external deps.
-
-Brainstorming confirmed: commit-based addressing survives hard resets.
-Thin script chosen over raw git commands to standardize the interface.
-
-## Decisions Log
-
-**Thin script over raw commands:** Agents using raw `git notes` would each
-invent their own format. The script enforces the schema and namespace.
-
-**refs/notes/agent-memory namespace:** Default `refs/notes/commits` is used
-by other tools. Dedicated namespace prevents collisions and makes it easy
-to fetch/push just agent memory.
-
-**Cumulative HEAD note:** Reading N commits to reconstruct history is slow
-and error-prone. HEAD note always has the full picture — simpler for agents.
-
-## Blockers / Risks
-
-- Concurrent writes on the **single** canonical ref overwrite each other (last writer wins).
-  Mitigation: serialize, or use per-agent refs + `./agent-memory.sh aggregate` (see Optional — Phase 3 above).
+The local reproduction returned an older order version. The cause is unresolved.
+No production request or external notification was sent. See the attached
+commit's reproduction script for inputs and logs; rerun before assuming the
+environment remains unchanged.
 ```
