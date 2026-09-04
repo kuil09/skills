@@ -15,9 +15,9 @@ Astra-oriented guidance for resolving decision-relevant empirical uncertainty an
 **Key concepts:**
 - **Outcome and constraints:** preserve the requested target, authority, data, and recoverability
 - **Selective investigation:** observe, resolve material uncertainty, act, and verify the actual result
-- **Discriminating tests:** compare plausible rivals and recognize inconclusive results
+- **Mandatory falsification:** attempt to refute empirical claims before relying on them; recognize inconclusive results and retain provisional conclusions
 - **Evidence-based confidence:** assess detection power, scope, reliability, and contrary evidence instead of counting passed tests
-- **Proportional verification:** avoid unnecessary checks and approval pauses while preserving resource and retry boundaries
+- **Economical verification:** choose the lowest expected total cost among tests capable of detecting the relevant error; reuse applicable evidence and read-only checks before expanding
 
 ### [`git-notes-agent-memory`](./git-notes-agent-memory/SKILL.md)
 

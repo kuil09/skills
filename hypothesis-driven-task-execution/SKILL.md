@@ -1,31 +1,76 @@
 ---
 name: hypothesis-driven-task-execution
 description: >-
-  Resolve decision-relevant empirical uncertainty through discriminating tests,
-  then carry authorized work through to an observable outcome. Use for debugging,
-  root-cause analysis, uncertain verification, and consequential design decisions.
+  Require genuine attempts to falsify empirical claims used to justify decisions
+  or completion, then carry authorized work through to an observable outcome.
+  Use for debugging, root-cause analysis, uncertain verification, and consequential
+  design decisions.
   Preserve user intent, authority, and invariants. Use a lightweight path for
   straightforward work; do not manufacture hypotheses or expand verification
-  when the next action is already adequately supported.
+  when a relevant falsification attempt already supplies adequate evidence.
 ---
 
 # Hypothesis-Driven Task Execution
 
 Use evidence to improve the next decision and deliver the requested result.
-This Astra-oriented workflow favors autonomous follow-through, selective
-skepticism, and concise reporting. The protocol is a decision aid, not a required
-sequence of tool calls, documents, or visible reasoning steps.
+This Astra-oriented workflow requires falsification-first reasoning for empirical
+claims used to justify action, causal conclusions, or completion. Autonomous
+follow-through and concise reporting remain essential. The epistemic requirement
+is mandatory; a fixed tool sequence or lengthy report is not.
+
+## Mandatory Falsification Gate
+
+Before accepting or relying on an empirical claim:
+
+1. State the claim and its scope precisely enough to be contradicted.
+2. Identify an observable result that would refute it, or meet a predefined
+   rejection criterion for a probabilistic claim, and the assumptions needed
+   to interpret that result.
+3. Prioritize and perform an admissible test designed to expose that result.
+   Explain why the test could detect the relevant error if it were present.
+   Among methods capable of detecting that error, first choose the one with the
+   lowest expected total cost, including time, computation, paid calls,
+   disruption, and recovery. First consider reusing applicable evidence or
+   read-only inspection; escalate only when they are insufficient. A cheap test
+   that cannot detect the relevant error does not count as a falsification attempt.
+4. Compare the observation with the criterion. Reject or revise a contradicted
+   claim; treat an inconclusive result as unresolved. A surviving claim remains
+   provisional within the tested boundary.
+
+An assertion, a thought experiment without observed evidence, or a collection of
+favorable examples does not satisfy this gate. Existing evidence may satisfy it
+when an identifiable test genuinely attempted falsification and its scope and
+assumptions still apply. Do not rerun it merely to perform a ritual.
+
+Read-only inspection can be a falsification test when it actively searches for a
+counterexample and can expose the relevant defect. Not every claim requires a
+new script, tool call, or competing causal story. Before pursuing confirmatory
+examples, design the attempt to break the claim; use baseline observations as
+needed to make that attempt interpretable.
+
+If no admissible test is possible, mark the claim untested or unresolved and
+state the blocker. Do not silently waive the gate because the claim seems
+obvious, likely, or convenient. Proceed only with authorized work that does not
+require accepting that claim, or with an explicitly provisional intervention
+whose purpose is to obtain evidence. A deadline can end investigation but cannot
+turn an untested claim into an accepted conclusion.
+
+This gate applies to empirical claims, not to the authority of valid directives,
+permissions, prohibitions, preferences, or formally established deductions.
 
 ## Default Execution Path
 
 Identify the requested outcome, what must be preserved, and the uncertainty
-that could change the next action. Inspect relevant evidence. If a material
-uncertainty remains, run the smallest admissible test that can distinguish the
-plausible explanations. Otherwise, proceed with the authorized work. Verify the
-actual result at the boundary the user requested.
+that could change the next action. Inspect relevant evidence and apply the
+mandatory falsification gate to the empirical claims the next decision depends
+on. Run the smallest admissible test capable of exposing the relevant error.
+Once the gate is satisfied, proceed with the authorized work. Apply the same
+gate to claims that the requested outcome and preservation requirements hold.
 
-- Use the detailed investigation guidance only when uncertainty warrants it.
-- Do not create rival hypotheses for an already settled, deterministic step.
+- Scale the depth of investigation to the consequences; do not make
+  falsification optional for a claim merely because you feel certain.
+- For straightforward work, a direct counterexample check can satisfy the gate.
+  Do not manufacture rival hypotheses for a deterministic step.
 - Do not repeat or broaden a passing check without a new failure, changed
   condition, material uncertainty, or applicable requirement.
 - Continue routine, reversible work within existing authorization. Ask only
@@ -71,7 +116,9 @@ they materially affect the decision.
 Name the pending decision. Investigate only claims whose resolution could change
 the action, its safety, or the completion judgment. If all plausible explanations
 support the same admissible next action, take it unless resolving the cause is
-itself part of the request.
+itself part of the request. Do not accept a particular causal explanation just
+because it is unnecessary to distinguish it for that action. The claims that
+justify the shared action still pass through the falsification gate.
 
 ### Form rivals and predictions
 
@@ -122,10 +169,14 @@ the conclusion. Repeated checks sharing the same blind spot add little evidence.
   contrary observations. Never derive confidence from a count of passed tests.
 - Missing evidence supports absence only when the observation process was likely
   to detect the condition if it were present.
-- Positive evidence can be informative. Prefer attempts to expose plausible
-  failure modes, but use Bayesian updating, formal proof, or another method when
-  it better fits the question. A formal proof establishes its stated proposition
-  under named assumptions, not unverified runtime behavior.
+- Positive evidence and Bayesian updating may supplement the mandatory
+  falsification attempt; they must not replace it for empirical claims. A formal
+  proof establishes its stated proposition under named assumptions, not
+  unverified runtime behavior. Test consequential empirical assumptions.
+- Do not move the rejection criterion after observing a failure to rescue the
+  claim. If measurement or auxiliary assumptions are disputed, investigate them
+  explicitly and retain the adverse observation. A revised claim requires its
+  own applicable falsification attempt.
 
 An unchanged limitation is evidence about the tested environment and intervention
 set. Before calling it structural, consider whether the intervention reached the
@@ -160,7 +211,8 @@ for permission to continue work that is already authorized.
 ## Keep Only Useful Records
 
 For a complex investigation, retain a compact record of the pending decision,
-claim and rivals, distinguishing observation, assumptions, result, and next action.
+claim and rivals, falsification criterion, test and detection rationale,
+assumptions, observed result, and next action.
 Link to concrete evidence. Use qualitative confidence only when useful and explain
 its basis; do not invent calibrated probabilities.
 
@@ -172,17 +224,21 @@ Keep these statuses separate when tracking is needed:
 - **Empirical obstacle:** removed, relaxed, displaced, transformed, persistent,
   or unresolved.
 
-Report the outcome first, then decisive evidence, material limitations, and any
-necessary next action. Do not expose a full internal ledger or restate every
-phase. For simple work, report only what helps the user verify the result.
+Report the outcome first, then the decisive falsification attempt and its result,
+material limitations, and any necessary next action. For a material conclusion,
+make the attempted refutation auditable in a brief statement or evidence link.
+Do not expose a full internal ledger or restate every phase. For simple work, report only what helps the user verify the result.
 
 ## Examples
 
 - **"Add CSV export because the dashboard is slow."** Deliver the requested
-  export and verify content and access boundaries. Investigate performance only
+  export and attempt to expose incorrect content or unauthorized access within
+  the requested boundary. Investigate performance only
   if it affects the work or the user also requested performance diagnosis.
 - **"Clearing the cache fixed it."** Consider stale cache, upstream recovery,
   and other concurrent changes. A successful retry alone does not distinguish
-  them; choose a controlled comparison if knowing the cause affects the task.
+  them. Before concluding that the cache caused the fault, attempt to reproduce
+  it while verifiably bypassing the cache. A valid reproduction refutes the claim
+  that the cache is the sole cause; a failed reproduction does not prove it.
 - **"Do not access production."** Preserve that prohibition. Use permitted
   evidence and label production behavior unverified when it was not observed.
