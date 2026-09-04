@@ -8,16 +8,16 @@ A collection of reusable AI agent skills — structured frameworks that guide ag
 
 ### [`hypothesis-driven-task-execution`](./hypothesis-driven-task-execution/SKILL.md)
 
-A scientific thinking framework that treats every piece of information — user requests, agent responses, feedback, and experiment results — as a hypothesis to be verified through falsification-first experimentation.
+Astra-oriented guidance for resolving decision-relevant empirical uncertainty and carrying authorized work through to an observable outcome. User intent, permissions, and preservation requirements govern the work; empirical claims are tested when they affect a decision.
 
-**When to use:** investigation, debugging, root cause analysis, validating assumptions, or any task involving uncertainty or competing explanations.
+**When to use:** debugging, root cause analysis, uncertain verification, and consequential design decisions. Use a lightweight path for straightforward work.
 
 **Key concepts:**
-- **5 Hypothesis Layers (L1–L5):** source-aware classification of every claim (user request → agent response → user feedback → experiment interpretation → external knowledge)
-- **6-Phase Protocol:** Observe → Hypothesize → Predict → Experiment → Analyze → Conclude
-- **Falsification-first:** attempt to disprove a hypothesis before seeking confirmation
-- **Confidence scale:** speculation → low → medium → high (based on independent falsification attempts survived)
-- **Safeguards:** hypothesis budget (max 5 active), iteration cap (max 5 primary loops), confirmation-bias guards
+- **Outcome and constraints:** preserve the requested target, authority, data, and recoverability
+- **Selective investigation:** observe, resolve material uncertainty, act, and verify the actual result
+- **Discriminating tests:** compare plausible rivals and recognize inconclusive results
+- **Evidence-based confidence:** assess detection power, scope, reliability, and contrary evidence instead of counting passed tests
+- **Proportional verification:** avoid unnecessary checks and approval pauses while preserving resource and retry boundaries
 
 ### [`git-notes-agent-memory`](./git-notes-agent-memory/SKILL.md)
 
@@ -47,13 +47,13 @@ Builds an **API Goal Canvas** (`Whos | Whats | Hows | Inputs | Outputs | Goals`)
 
 ## Using both skills together (synergy)
 
-**Hypothesis-driven task execution** gives you *how* to run an investigation: explicit falsifiable claims, predictions, experiments, and a hypothesis ledger with confidence levels.
+**Hypothesis-driven task execution** gives you *how* to resolve material uncertainty: identify the pending decision, compare plausible explanations, run discriminating tests, and verify the requested outcome.
 
 **Git notes agent memory** gives you *where* that state survives: durable notes on commits, readable by any bash-capable agent after a restart or handoff.
 
 Together they support:
 
-1. **Durable scientific runs** — Record the current hypothesis ledger, next falsification experiment, and open questions in a canonical note after each commit; the next session `read`s the same structure the hypothesis skill prescribes instead of starting from a blank slate.
+1. **Durable scientific runs** — When a handoff is useful, record the pending decision, claims and rivals, decisive evidence, and next action in a canonical note so the next session can continue from the supported findings.
 
 2. **Multi-agent experiments** — Parallel agents write to `refs/notes/am-agents/<id>` with `task_id` and `hypothesis_hash` aligned to your hypothesis labels; `aggregate` surfaces **wasteful duplicate** work (same task + same hypothesis variant) vs **healthy parallel** exploration (same task + different hypothesis variants) — a concrete bridge between “rival hypotheses” in the framework and observable overlap in the repo.
 
