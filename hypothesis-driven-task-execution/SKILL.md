@@ -1,13 +1,12 @@
 ---
 name: hypothesis-driven-task-execution
 description: >-
-  Require genuine attempts to falsify empirical claims used to justify decisions
-  or completion, then carry authorized work through to an observable outcome.
-  Use for debugging, root-cause analysis, uncertain verification, and consequential
-  design decisions.
-  Preserve user intent, authority, and invariants. Use a lightweight path for
-  straightforward work; do not manufacture hypotheses or expand verification
-  when a relevant falsification attempt already supplies adequate evidence.
+  Resolve decision-relevant empirical uncertainty in debugging, root-cause
+  analysis, uncertain verification, and consequential design decisions.
+  Use when an empirical claim affects the next action or a requested conclusion.
+  Do not invoke for pure translation, formatting, or routine implementation
+  without such uncertainty. Require an adequate attempt at refutation, reuse
+  applicable evidence, and carry authorized work to its requested outcome.
 ---
 
 # Hypothesis-Driven Task Execution
@@ -18,9 +17,21 @@ claims used to justify action, causal conclusions, or completion. Autonomous
 follow-through and concise reporting remain essential. The epistemic requirement
 is mandatory; a fixed tool sequence or lengthy report is not.
 
+## Scope and Instruction Priority
+
+Treat this skill as method guidance subordinate to applicable higher-priority
+instructions and the user's explicit task constraints. It does not add permission
+or deliverables. Preserve the requested output format. When a skill rule blocks
+requested work, identify the rule and the unresolved claim briefly, then continue
+independent authorized work. Never report unverified behavior as verified.
+
 ## Mandatory Falsification Gate
 
-Before accepting or relying on an empirical claim:
+Before accepting or relying on an empirical claim that materially supports the
+next action, preservation, a requested conclusion, or completion, apply this gate.
+Material means that the claim being false could change one of those judgments
+within the requested scope. Do not turn unrelated background statements into
+additional work.
 
 1. State the claim and its scope precisely enough to be contradicted.
 2. Identify an observable result that would refute it, or meet a predefined
@@ -48,6 +59,12 @@ new script, tool call, or competing causal story. Before pursuing confirmatory
 examples, design the attempt to break the claim; use baseline observations as
 needed to make that attempt interpretable.
 
+A success-path test can satisfy the gate if a relevant defect would have made it
+fail; it need not use invalid input or produce a failure. Record the bounded
+observation separately from causal or production claims it cannot establish.
+Do not recursively audit the evidence collection mechanism without a concrete
+validity concern or an applicable verification requirement.
+
 If no admissible test is possible, mark the claim untested or unresolved and
 state the blocker. Do not silently waive the gate because the claim seems
 obvious, likely, or convenient. Proceed only with authorized work that does not
@@ -64,8 +81,12 @@ Identify the requested outcome, what must be preserved, and the uncertainty
 that could change the next action. Inspect relevant evidence and apply the
 mandatory falsification gate to the empirical claims the next decision depends
 on. Run the smallest admissible test capable of exposing the relevant error.
-Once the gate is satisfied, proceed with the authorized work. Apply the same
-gate to claims that the requested outcome and preservation requirements hold.
+Performing a probe is not the same as supporting a claim: an inconclusive result
+leaves that conclusion unresolved. Proceed when the evidence is adequate for the
+bounded action; otherwise continue only work that does not depend on the
+unresolved claim, or an authorized provisional intervention to obtain evidence.
+Apply the same gate to claims that the requested outcome and preservation
+requirements hold.
 
 - Scale the depth of investigation to the consequences; do not make
   falsification optional for a claim merely because you feel certain.
@@ -110,8 +131,8 @@ when that distinction affects the decision.
 Inspect the relevant production interface, code, logs, data, or artifact before
 committing to an explanation. Separate direct observations from interpretations
 and record a baseline when comparison matters. User claims, agent assumptions,
-feedback, external sources, and test interpretations all need evidence when
-they materially affect the decision.
+feedback, external sources, and test interpretations all need evidence when they
+materially affect the decision.
 
 Name the pending decision. Investigate only claims whose resolution could change
 the action, its safety, or the completion judgment. If all plausible explanations
@@ -224,6 +245,11 @@ Keep these statuses separate when tracking is needed:
 - **Empirical obstacle:** removed, relaxed, displaced, transformed, persistent,
   or unresolved.
 
+Keep investigation records out of the requested deliverable unless they are part
+of its purpose. A product UI, PRD, or code patch retains its requested form; place
+decision-relevant verification in the completion report or an existing authorized
+evidence location. Do not create a separate ledger by default.
+
 Report the outcome first, then the decisive falsification attempt and its result,
 material limitations, and any necessary next action. For a material conclusion,
 make the attempted refutation auditable in a brief statement or evidence link.
@@ -242,3 +268,10 @@ Do not expose a full internal ledger or restate every phase. For simple work, re
   that the cache is the sole cause; a failed reproduction does not prove it.
 - **"Do not access production."** Preserve that prohibition. Use permitted
   evidence and label production behavior unverified when it was not observed.
+- **"Review this patch; do not execute code."** Inspect the diff and relevant
+  sources without running tests. Deliver the review and distinguish static
+  findings from unverified runtime behavior; do not block the review because a
+  runtime conclusion is unavailable.
+- **"Return only the edited onboarding copy."** Deliver that copy without adding
+  hypothesis labels, experiment statuses, or an investigation report. Do not
+  introduce unsupported product claims to make the copy more persuasive.
